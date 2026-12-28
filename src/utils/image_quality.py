@@ -1,5 +1,6 @@
 """Lightweight blur and exposure pre-check for images before inference."""
 
+import math
 from dataclasses import dataclass, field
 from typing import List
 
@@ -42,7 +43,8 @@ def assess_image_quality(
         for each flag that is set.
 
     Raises:
-        ValueError: If image_bgr is not a non-empty uint8 BGR array.
+        ValueError: If image_bgr is not a non-empty uint8 BGR array or any
+            threshold is non-finite or out of range.
     """
     if not isinstance(image_bgr, np.ndarray):
         raise ValueError(
@@ -56,6 +58,24 @@ def assess_image_quality(
         )
     if image_bgr.dtype != np.uint8:
         raise ValueError(f"image_bgr must have dtype uint8, got {image_bgr.dtype}")
+
+    for name, value in (
+        ("blur_threshold", blur_threshold),
+        ("dark_threshold", dark_threshold),
+        ("bright_threshold", bright_threshold),
+    ):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"{name} must be a finite number, got {value!r}")
+    if blur_threshold < 0.0:
+        raise ValueError(f"blur_threshold must be non-negative, got {blur_threshold!r}")
+    if not (0.0 <= dark_threshold <= 255.0):
+        raise ValueError(
+            f"dark_threshold must be in [0, 255], got {dark_threshold!r}"
+        )
+    if not (0.0 <= bright_threshold <= 255.0):
+        raise ValueError(
+            f"bright_threshold must be in [0, 255], got {bright_threshold!r}"
+        )
 
     gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
     blur_score = float(cv2.Laplacian(gray, cv2.CV_64F).var())

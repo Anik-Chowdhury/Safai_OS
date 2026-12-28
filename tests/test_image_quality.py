@@ -101,3 +101,19 @@ def test_brightness_equal_to_a_threshold_is_not_flagged():
 def test_invalid_input_raises_value_error(invalid):
     with pytest.raises(ValueError, match="image_bgr"):
         assess_image_quality(invalid)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"blur_threshold": -1.0},
+        {"blur_threshold": float("nan")},
+        {"dark_threshold": -0.1},
+        {"dark_threshold": 255.1},
+        {"bright_threshold": float("inf")},
+        {"bright_threshold": 256.0},
+    ],
+)
+def test_invalid_thresholds_raise_value_error(kwargs):
+    with pytest.raises(ValueError, match="threshold"):
+        assess_image_quality(_solid(128), **kwargs)
