@@ -64,7 +64,13 @@ def assess_image_quality(
         ("dark_threshold", dark_threshold),
         ("bright_threshold", bright_threshold),
     ):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{name} must be a finite number, got {value!r}")
+        try:
+            is_finite = math.isfinite(value)
+        except OverflowError as exc:
+            raise ValueError(f"{name} must be a finite number, got {value!r}") from exc
+        if not is_finite:
             raise ValueError(f"{name} must be a finite number, got {value!r}")
     if blur_threshold < 0.0:
         raise ValueError(f"blur_threshold must be non-negative, got {blur_threshold!r}")

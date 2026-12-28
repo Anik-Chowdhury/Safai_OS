@@ -112,6 +112,7 @@ def test_invalid_input_raises_value_error(invalid):
         {"dark_threshold": 255.1},
         {"bright_threshold": float("inf")},
         {"bright_threshold": 256.0},
+        {"dark_threshold": 10**309},
     ],
 )
 def test_invalid_thresholds_raise_value_error(kwargs):
